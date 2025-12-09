@@ -6,26 +6,22 @@ import com.example.demo.entity.User;
 
 public interface UserService {
 
-	boolean existsById(String id);
+	boolean existsById(Integer id);
 
-	Optional<User> findById(String id);
+	Optional<User> findById(Integer id);
 
 	<S extends User> S save(S entity);
 
 	Optional<User> findByEmail(String email);
 
-	boolean existsByUsername(String username);
-
 	boolean existsByEmail(String email);
 
-	Optional<User> findByUsernameAndPassword(String username, String password);
+	Optional<User> findByEmailAndPassword(String email, String password);
 	
-	User login(String username, String password);
-
-	Optional<User> findByUsername(String username);
+	User login(String email, String password);
 	
-	boolean Register(String email, String password, String username, String fullname, String phone);
+	boolean Register(User user);
 	
 	
-	void updatePassword(String id, String newpass);
+	void updatePassword(Integer id, String newpass);
 }

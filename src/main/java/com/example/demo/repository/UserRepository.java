@@ -9,16 +9,13 @@ import org.springframework.stereotype.Repository;
 import com.example.demo.entity.User;
 
 @Repository
-public interface UserRepository extends JpaRepository<User, String>{
+public interface UserRepository extends JpaRepository<User, Integer>{
 	
-	Optional<User> findByUsernameAndPassword(String username, String password);
+	Optional<User> findByEmailAndPassword(String email, String password);
 	
 	boolean existsByEmail(String email);
 	
-	boolean existsByUsername(String username);
-	
 	Optional<User> findByEmail(String email);
 	
-	Optional<User> findByUsername(String username);
 	
 }

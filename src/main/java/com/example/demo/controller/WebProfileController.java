@@ -36,7 +36,7 @@ public class WebProfileController {
             return "redirect:/login";
         }
 
-        Optional<User> optUser = userService.findById(sessionUser.getUsername());
+        Optional<User> optUser = userService.findByEmail(sessionUser.getEmail());
         
         if (optUser.isPresent()) {
             model.addAttribute("user", optUser.get());
@@ -51,9 +51,7 @@ public class WebProfileController {
     @PostMapping("")
     public String updateProfile(HttpSession session, ModelMap model,
                                 @RequestParam("fullname") String fullname,
-                                @RequestParam("phone") String phone,
-                                @RequestParam("email") String email,
-                                @RequestParam("images") MultipartFile imageFile) {
+                                @RequestParam("phone") int phone) {
         
         User sessionUser = (User) session.getAttribute("account");
         if (sessionUser == null) {
@@ -61,30 +59,13 @@ public class WebProfileController {
         }
 
         try {
-            Optional<User> optUser = userService.findById(sessionUser.getUsername());
+            Optional<User> optUser = userService.findByEmail(sessionUser.getEmail());
             
             if (optUser.isPresent()) {
                 User userToUpdate = optUser.get(); // Lấy user thật ra
 
                 userToUpdate.setFullname(fullname);
                 userToUpdate.setPhone(phone);
-                userToUpdate.setEmail(email);
-
-                if (!imageFile.isEmpty()) {
-                    String fileName = System.currentTimeMillis() + "_" + imageFile.getOriginalFilename();
-                    String uploadDir = System.getProperty("user.dir") + "/upload/user/";;
-                    Path uploadPath = Paths.get(uploadDir);
-
-                    if (!Files.exists(uploadPath)) {
-                        Files.createDirectories(uploadPath);
-                    }
-
-                    try (var inputStream = imageFile.getInputStream()) {
-                        Files.copy(inputStream, uploadPath.resolve(fileName), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-                    }
-                    
-                    userToUpdate.setImages(fileName);
-                }
 
                 userService.save(userToUpdate);
 

@@ -4,13 +4,19 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
+
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import com.example.demo.entity.User;
+import com.example.demo.model.UserModel;
 import com.example.demo.service.UserService;
 
 @Controller
@@ -27,12 +33,12 @@ public class AuthController {
             return "redirect:/waiting";
         }
 
-        // Kiểm tra Cookie (Giữ nguyên logic của bạn)
+        // Kiểm tra Cookie 
         Cookie[] cookies = req.getCookies();
         if (cookies != null) {
             for (Cookie cookie : cookies) {
-                if (cookie.getName().equals("username")) {
-                    session.setAttribute("username", cookie.getValue());
+                if (cookie.getName().equals("email")) {
+                    session.setAttribute("email", cookie.getValue());
                     return "redirect:/waiting";
                 }
             }
@@ -42,15 +48,15 @@ public class AuthController {
 
     @PostMapping("/login")
     public String loginProcess(HttpSession session, ModelMap model,
-                               @RequestParam("username") String username,
+                               @RequestParam("email") String email,
                                @RequestParam("password") String password) {
         
-        if (username.isEmpty() || password.isEmpty()) {
+        if (email.isEmpty() || password.isEmpty()) {
             model.addAttribute("alert", "Tài khoản hoặc mật khẩu không được rỗng");
             return "views/login";
         }
 
-        User user = userService.login(username, password);
+        User user = userService.login(email, password);
         if (user != null) {
             session.setAttribute("account", user);
             return "redirect:/waiting";
@@ -65,8 +71,8 @@ public class AuthController {
     public String waiting(HttpSession session) {
         User user = (User) session.getAttribute("account");
         if (user != null) {
-            session.setAttribute("username", user.getUsername());
-            if (user.isAdmin()) {
+            session.setAttribute("email", user.getEmail());
+            if (user.is_admin()) {
                 return "redirect:/admin/home";
             } else {
                 return "redirect:/home"; 
@@ -77,31 +83,30 @@ public class AuthController {
 
     // --- XỬ LÝ ĐĂNG KÝ ---
     @GetMapping("/register")
-    public String registerPage(HttpSession session) {
-        if (session.getAttribute("username") != null) {
-            return "redirect:/home";
-        }
-        return "views/register"; // Trả về register.jsp
+    public String registerPage(ModelMap model) {
+        model.addAttribute("user", new UserModel()); 
+        return "views/register";
     }
 
     @PostMapping("/register")
     public String registerProcess(ModelMap model,
-                                  @RequestParam("username") String username,
-                                  @RequestParam("password") String password,
-                                  @RequestParam("email") String email,
-                                  @RequestParam("fullname") String fullname,
-                                  @RequestParam("phone") String phone) {
+                                  @Valid @ModelAttribute("user") UserModel userModel,
+                                  BindingResult result) {
         
-        if (userService.existsByEmail(email)) {
+    	if (result.hasErrors()) {
+            return "views/register"; // Quay lại trang đăng ký để hiện lỗi
+        }
+    	
+        if (userService.existsByEmail(userModel.getEmail())) {
             model.addAttribute("alert", "Email đã tồn tại!");
             return "views/register";
         }
-        if (userService.existsByUsername(username)) {
-            model.addAttribute("alert", "Tài khoản đã tồn tại!");
-            return "views/register";
-        }
-
-        boolean isSuccess = userService.Register(email, password, username, fullname, phone);
+        
+        User entity = new User();
+        BeanUtils.copyProperties(userModel, entity);
+        
+        
+        boolean isSuccess = userService.Register(entity);
         if (isSuccess) {
             return "redirect:/login";
         } else {
@@ -117,7 +122,7 @@ public class AuthController {
             session.invalidate();
         }
         // Xóa Cookie
-        Cookie cookie = new Cookie("username", "");
+        Cookie cookie = new Cookie("email", "");
         cookie.setMaxAge(0);
         resp.addCookie(cookie);
         return "redirect:/login";

@@ -1,5 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="sitemesh" uri="http://www.opensymphony.com/sitemesh/decorator" %>
 
 <!DOCTYPE html>
 <html lang="vi">
@@ -16,6 +17,7 @@
             display: flex;
             flex-direction: column;
             min-height: 100vh;
+            background-color: #f8f9fa; /* Màu nền nhẹ cho toàn trang */
         }
         main {
             flex: 1;
@@ -28,7 +30,7 @@
     <jsp:include page="/WEB-INF/views/common/header.jsp"/>
 
     <main class="py-4">
-        <div class="container">
+        <div class="container"> 
             <sitemesh:write property="body"/>
         </div>
     </main>

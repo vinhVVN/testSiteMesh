@@ -6,19 +6,19 @@ import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-import com.example.demo.service.CategoryService;
+import com.example.demo.service.AuthorService;
 import com.example.demo.service.UserService;
-import com.example.demo.service.VideoService;
+import com.example.demo.service.BookService;
 
 @Controller
 @RequestMapping("/admin")
 public class HomeController {
 	
 	@Autowired
-    CategoryService categoryService;
+    AuthorService categoryService;
 
     @Autowired
-    VideoService videoService;
+    BookService videoService;
 
     @Autowired
     UserService userService; // Giả sử bạn có service này

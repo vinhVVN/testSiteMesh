@@ -18,18 +18,13 @@ public class UserServiceImpl implements UserService{
 	UserRepository userRepository;
 
 	@Override
-	public Optional<User> findByUsernameAndPassword(String username, String password) {
-		return userRepository.findByUsernameAndPassword(username, password);
+	public Optional<User> findByEmailAndPassword(String email, String password) {
+		return userRepository.findByEmailAndPassword(email, password);
 	}
 
 	@Override
 	public boolean existsByEmail(String email) {
 		return userRepository.existsByEmail(email);
-	}
-
-	@Override
-	public boolean existsByUsername(String username) {
-		return userRepository.existsByUsername(username);
 	}
 
 	@Override
@@ -43,52 +38,34 @@ public class UserServiceImpl implements UserService{
 	}
 
 	@Override
-	public Optional<User> findById(String id) {
+	public Optional<User> findById(Integer id) {
 		return userRepository.findById(id);
 	}
 
 	@Override
-	public boolean existsById(String id) {
+	public boolean existsById(Integer id) {
 		return userRepository.existsById(id);
 	}
 
 	@Override
-	public Optional<User> findByUsername(String username) {
-		return userRepository.findByUsername(username);
-	}
-
-	@Override
 	public User login(String username, String password) {
-		return userRepository.findByUsernameAndPassword(username, password).orElse(null);
+		return userRepository.findByEmailAndPassword(username, password).orElse(null);
 	}
 
 	@Override
-	public boolean Register(String email, String password, String username, String fullname, String phone) {
-		// Kiểm tra xem username hoặc email đã tồn tại chưa
-        if (userRepository.existsById(username)) {
-            return false;
-        }
-        if (userRepository.existsByEmail(email)) {
+	public boolean Register(User user) {
+		// Kiểm tra xem email đã tồn tại chưa
+        if (userRepository.existsByEmail(user.getEmail())) {
             return false;
         }
 
-        // Tạo user mới
-        User newUser = new User();
-        newUser.setUsername(username);
-        newUser.setPassword(password); 
-        newUser.setEmail(email);
-        newUser.setFullname(fullname);
-        newUser.setPhone(phone);
-        newUser.setAdmin(false);
-        newUser.setActive(true);
-        
-        userRepository.save(newUser);
+        userRepository.save(user);
         return true;
 	}
 
 	@Override
 	@Transactional
-	public void updatePassword(String id, String newpass) {
+	public void updatePassword(Integer id, String newpass) {
 		User user = userRepository.getById(id);
         if (user != null) {
             user.setPassword(newpass);

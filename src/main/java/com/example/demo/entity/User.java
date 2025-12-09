@@ -1,6 +1,7 @@
 package com.example.demo.entity;
 
 import java.io.Serializable;
+import java.util.Date;
 import java.util.List;
 
 import jakarta.persistence.CascadeType;
@@ -10,8 +11,11 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.persistence.Temporal;
+import jakarta.persistence.TemporalType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -27,36 +31,33 @@ public class User implements Serializable{
 
 	private static final long serialVersionUID = 1L;
 
-
 	@Id
-    @Column(name = "username", length = 50, nullable = false)
-    private String username; // Dùng username làm khóa chính
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Integer id;
 
-    @Column(name = "password", length = 100, nullable = false)
+    @Column(name = "passwd", length = 100, nullable = false)
     private String password;
 
     @Column(name = "fullname", columnDefinition = "nvarchar(255)")
     private String fullname;
 
-    @Column(name = "email", length = 100)
+    @Column(name = "email", length = 100, nullable = false)
     private String email;
 
     @Column(name = "phone", length = 15)
-    private String phone;
+    private int phone;
 
-    @Column(name = "images", columnDefinition = "nvarchar(500)")
-    private String images;
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date last_login;
+    
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date signup_date;
 
-    @Column(name = "admin")
-    private boolean admin;
-
-    @Column(name = "active")
-    private boolean active;
-
-    // Quan hệ 1-N: User quản lý nhiều Category
-    // mappedBy trỏ tới tên biến 'user' trong class Category
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private List<Category> categories;
+    @Column(name = "is_admin")
+    private boolean is_admin;
+    
+    @OneToMany(mappedBy = "user")
+    private List<Rating> ratings; 
 	
 	
 

@@ -22,35 +22,28 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Data
 @Entity
-@Table(name = "categories") 
-public class Category implements Serializable {
+@Table(name = "rating") 
+public class Rating implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
 	@Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "categoryid")
-    private int categoryId;
+    private Integer id;
 
-    @Column(name = "categoryname", columnDefinition = "nvarchar(255)")
-    private String categoryName;
+    @Column(name = "rating")
+    private Integer rating;
 
-    @Column(name = "categorycode", length = 50)
-    private String categoryCode;
+    @Column(name = "review_text", columnDefinition = "TEXT")
+    private String reviewText;
 
-    @Column(name = "images", columnDefinition = "nvarchar(500)")
-    private String images;
-
-    @Column(name = "status")
-    private int status;
-
-    // Quan hệ N-1: Nhiều Category thuộc về 1 User
+    // Quan hệ N-1: Nhiều rating thuộc về 1 User
     @ManyToOne
-    @JoinColumn(name = "username") // Tên cột khóa ngoại trong DB
+    @JoinColumn(name = "userid")
     private User user;
 
-    // Quan hệ 1-N: Category chứa nhiều Video
-    @OneToMany(mappedBy = "category", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private List<Video> videos;
+    @ManyToOne
+    @JoinColumn(name = "bookid")
+    private Book book;
 	
 }

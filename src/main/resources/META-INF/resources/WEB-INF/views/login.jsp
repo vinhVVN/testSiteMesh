@@ -67,10 +67,10 @@
 
             <form action="<c:url value='/login'/>" method="post">
                 <div class="mb-3">
-                    <label class="form-label fw-bold small text-secondary">Tên đăng nhập</label>
+                    <label class="form-label fw-bold small text-secondary">Email</label>
                     <div class="input-group">
                         <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-user text-muted"></i></span>
-                        <input type="text" class="form-control border-start-0 bg-light" name="username" placeholder="Nhập username..." required autofocus>
+                        <input type="text" class="form-control border-start-0 bg-light" name="email" placeholder="Nhập email..." required autofocus>
                     </div>
                 </div>
 
